@@ -6,12 +6,12 @@ import {
   ChefHat,
   Clock,
   Package,
-  RefreshCw,
   UserCheck,
 } from "lucide-react";
 
 import { AppHeader } from "@/components/AppHeader";
 import { Footer } from "@/components/Footer";
+import { RefreshButton } from "@/components/RefreshButton";
 import { useAuth } from "@/context/AuthContext";
 import { fetchRestaurantBatches, updateRestaurantBatchStatus } from "@/lib/api";
 import { formatPaise, formatStatusLabel } from "@/lib/format";
@@ -28,6 +28,8 @@ export function RestaurantConsolePage() {
   const {
     data: batches = [],
     isLoading,
+    isFetching,
+    dataUpdatedAt,
     refetch,
   } = useQuery({
     queryKey: ["restaurant-batches", profile?.user_id],
@@ -69,14 +71,12 @@ export function RestaurantConsolePage() {
           </div>
 
           {isRestaurantUser && (
-            <button
-              type="button"
-              onClick={() => void refetch()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-border-strong bg-white px-4 py-2 text-xs font-bold text-ink-secondary hover:bg-surface-muted"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Refresh Queue
-            </button>
+            <RefreshButton
+              label="Refresh Queue"
+              isFetching={isFetching}
+              dataUpdatedAt={dataUpdatedAt}
+              onRefresh={() => refetch()}
+            />
           )}
         </div>
 

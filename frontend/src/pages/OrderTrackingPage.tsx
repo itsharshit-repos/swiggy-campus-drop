@@ -14,6 +14,7 @@ import {
 import { AppHeader } from "@/components/AppHeader";
 import { BatchProgressCard } from "@/components/BatchProgressCard";
 import { Footer } from "@/components/Footer";
+import { RefreshButton } from "@/components/RefreshButton";
 import { useAuth } from "@/context/AuthContext";
 import { fetchBatchProgress, fetchOrderById, generatePickupPin } from "@/lib/api";
 import { formatDateTime, formatPaise, formatShortTime, formatStatusLabel } from "@/lib/format";
@@ -41,6 +42,9 @@ export function OrderTrackingPage() {
   const {
     data: order,
     isLoading,
+    isFetching: orderFetching,
+    dataUpdatedAt: orderUpdatedAt,
+    refetch: refetchOrder,
     error,
   } = useQuery({
     queryKey: ["order", orderId, token],
@@ -49,7 +53,11 @@ export function OrderTrackingPage() {
     refetchInterval: 4000,
   });
 
-  const { data: batchProgress } = useQuery({
+  const {
+    data: batchProgress,
+    isFetching: batchFetching,
+    refetch: refetchBatch,
+  } = useQuery({
     queryKey: ["batch-progress", order?.batch_id],
     queryFn: () => fetchBatchProgress(order!.batch_id!),
     enabled: Boolean(order?.batch_id),
@@ -86,13 +94,29 @@ export function OrderTrackingPage() {
       <AppHeader />
 
       <main className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <Link
-          to="/orders"
-          className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-muted hover:text-ink-primary"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          All My Orders
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <Link
+            to="/orders"
+            className="inline-flex items-center gap-1.5 text-xs font-bold text-ink-muted hover:text-ink-primary"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            All My Orders
+          </Link>
+
+          {token && order && (
+            <RefreshButton
+              label="Refresh Status"
+              isFetching={orderFetching || batchFetching}
+              dataUpdatedAt={orderUpdatedAt}
+              onRefresh={() =>
+                Promise.all([
+                  refetchOrder(),
+                  order.batch_id ? refetchBatch() : Promise.resolve(),
+                ])
+              }
+            />
+          )}
+        </div>
 
         {!token ? (
           <div className="mt-6 rounded-3xl border border-border-subtle bg-white p-10 text-center">

@@ -5,13 +5,13 @@ import {
   CheckCircle2,
   KeyRound,
   PackageCheck,
-  RefreshCw,
   ShieldAlert,
   UserCheck,
 } from "lucide-react";
 
 import { AppHeader } from "@/components/AppHeader";
 import { Footer } from "@/components/Footer";
+import { RefreshButton } from "@/components/RefreshButton";
 import { useAuth } from "@/context/AuthContext";
 import { fetchCollectionBatches, redeemCollectionPin } from "@/lib/api";
 import { formatStatusLabel } from "@/lib/format";
@@ -34,6 +34,8 @@ export function CollectionConsolePage() {
   const {
     data: batches = [],
     isLoading,
+    isFetching,
+    dataUpdatedAt,
     refetch,
   } = useQuery({
     queryKey: ["collection-batches", profile?.user_id],
@@ -88,14 +90,12 @@ export function CollectionConsolePage() {
           </div>
 
           {isAttendant && (
-            <button
-              type="button"
-              onClick={() => void refetch()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-border-strong bg-white px-4 py-2 text-xs font-bold text-ink-secondary hover:bg-surface-muted"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              Refresh Arrivals
-            </button>
+            <RefreshButton
+              label="Refresh Arrivals"
+              isFetching={isFetching}
+              dataUpdatedAt={dataUpdatedAt}
+              onRefresh={() => refetch()}
+            />
           )}
         </div>
 
