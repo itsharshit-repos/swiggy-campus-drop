@@ -2,9 +2,9 @@ export function PrototypeBanner() {
   return (
     <div
       role="banner"
-      className="w-full bg-ink-primary px-4 py-2 text-center text-xs font-medium tracking-wide text-white"
+      className="sticky top-0 z-50 w-full bg-black px-4 py-2 text-center text-xs font-semibold tracking-wide text-white"
     >
-      Campus Drops concept prototype — not an official Swiggy service. Demo data only; no real
+      Campus Drops concept prototype — not an official Swiggy service. Demo data only. No real
       payments or orders are placed.
     </div>
   );
