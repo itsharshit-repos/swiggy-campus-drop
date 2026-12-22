@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { ArrowRight, CheckCircle2, Clock, Star, Utensils } from "lucide-react";
 
-import { formatPaise, formatShortTime } from "@/lib/format";
+import { formatPaise } from "@/lib/format";
 import type { BatchProgress, DeliveryWindow, Restaurant } from "@/types/api";
 
 export interface LiveDropCardItem {
@@ -129,7 +129,7 @@ export function ActiveDropsSection({
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate font-medium">{restaurant.cuisine}</span>
                       <span className="shrink-0 font-semibold text-ink-secondary">
-                        Cutoff {formatShortTime(dropWindow.cutoff_at)}
+                      Min {thresholdOrders} orders
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">

@@ -14,7 +14,7 @@ import {
   fetchRestaurants,
   fetchWindows,
 } from "@/lib/api";
-import { formatPaise, formatShortTime } from "@/lib/format";
+import { formatPaise } from "@/lib/format";
 
 export function RestaurantMenuPage() {
   const { id: restaurantId = "" } = useParams<{ id: string }>();
@@ -155,7 +155,8 @@ export function RestaurantMenuPage() {
                           <Clock className="h-3.5 w-3.5" />
                           <span>{win.label}</span>
                           <span className="text-[11px] font-semibold opacity-80">
-                            • Cutoff {formatShortTime(win.cutoff_at)}
+                            <Clock className="h-3.5 w-3.5" />
+                            <span>{win.label}</span>
                           </span>
                         </button>
                       );

@@ -17,7 +17,7 @@ import { Footer } from "@/components/Footer";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
 import { createOrder } from "@/lib/api";
-import { formatPaise, formatShortTime } from "@/lib/format";
+import { formatPaise } from "@/lib/format";
 
 export function CartCheckoutPage() {
   const {
@@ -186,9 +186,9 @@ export function CartCheckoutPage() {
                   <li className="flex items-start gap-2">
                     <Clock className="mt-0.5 h-4 w-4 shrink-0 text-swiggy-orange" />
                     <span>
-                      <strong>Cutoff & Collection:</strong> Window cutoff is{" "}
-                      {formatShortTime(dropWindow.cutoff_at)}. Batch dispatches only after
-                      reaching {dropWindow.min_orders} orders and passing capacity checks.
+                        <strong>Scheduled Slot & Cutoff:</strong> {dropWindow.label}. Batch
+                        dispatches only after reaching {dropWindow.min_orders} orders and passing
+                        capacity checks.
                     </span>
                   </li>
                   <li className="flex items-start gap-2">
@@ -260,10 +260,6 @@ export function CartCheckoutPage() {
                     ? "Confirming & Batching Order..."
                     : `Confirm Simulated Order (${formatPaise(grandTotalPaise)})`}
                 </button>
-
-                <p className="mt-3 text-center text-[11px] text-ink-muted">
-                  Idempotency Key: <code className="font-mono">{idempotencyKey.slice(0, 14)}</code>
-                </p>
               </section>
             </div>
           </div>
