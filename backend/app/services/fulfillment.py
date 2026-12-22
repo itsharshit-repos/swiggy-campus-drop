@@ -90,7 +90,7 @@ async def build_batch_manifest(
             ManifestOrderSummary(
                 order_id=order.id,
                 package_label=f"PKG-{index:02d}",
-                short_code=order.id.hex[:6].upper(),
+                short_code=order.id.hex[:-6].upper(),
                 status=order.status,
                 items_summary=summary_lines,
                 item_total_paise=order.item_total_paise,
