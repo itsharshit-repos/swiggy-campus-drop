@@ -2,20 +2,18 @@ import { Link, useNavigate } from "react-router-dom";
 import {
   ArrowRight,
   ArrowUpRight,
-  CheckCircle2,
   ChevronDown,
   Clock,
   MapPin,
   Package,
   Search,
-  ShieldAlert,
   ShieldCheck,
   Store,
 } from "lucide-react";
 
 import { BrandLogo } from "@/components/BrandLogo";
 import { useAuth } from "@/context/AuthContext";
-import type { BatchProgress, Campus, HealthResponse } from "@/types/api";
+import type { BatchProgress, Campus } from "@/types/api";
 
 interface HeroSectionProps {
   campuses: Campus[];
@@ -23,9 +21,6 @@ interface HeroSectionProps {
   onCampusChange: (campusId: string) => void;
   searchQuery: string;
   onSearchChange: (query: string) => void;
-  health?: HealthResponse;
-  healthLoading: boolean;
-  healthError: boolean;
   featuredBatch?: BatchProgress;
   featuredRestaurantId?: string;
   featuredWindowId?: string;
@@ -38,9 +33,6 @@ export function HeroSection({
   onCampusChange,
   searchQuery,
   onSearchChange,
-  health,
-  healthLoading,
-  healthError,
   featuredBatch,
   featuredRestaurantId,
   featuredWindowId,
@@ -116,28 +108,7 @@ export function HeroSection({
       </header>
 
       {/* Main Centered Headline + Search Controls */}
-      <div className="mx-auto mt-12 max-w-4xl px-4 text-center sm:mt-14 sm:px-6">
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-black/15 px-3.5 py-1 text-xs font-semibold text-white">
-          {healthLoading && (
-            <>
-              <Clock className="h-3.5 w-3.5" />
-              Connecting to Campus Drops API...
-            </>
-          )}
-          {health && (
-            <>
-              <CheckCircle2 className="h-3.5 w-3.5 text-status-mint" />
-              API Online • {health.demo_mode ? "Synthetic Demo Mode" : "Live"} • Flat Rs. 8 Drop Fee
-            </>
-          )}
-          {healthError && (
-            <>
-              <ShieldAlert className="h-3.5 w-3.5 text-amber-200" />
-              API Offline (Start FastAPI on :8000)
-            </>
-          )}
-        </div>
-
+      <div className="mx-auto mt-12 max-w-4xl px-4 text-center sm:mt-16 sm:px-6">
         <h1 className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-5xl">
           Order individually. Deliver as
           <br className="hidden sm:inline" /> one campus batch.

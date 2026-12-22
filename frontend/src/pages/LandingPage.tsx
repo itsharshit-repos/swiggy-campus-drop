@@ -10,7 +10,6 @@ import { WorkflowBanner } from "@/components/WorkflowBanner";
 import {
   fetchBatchProgressByWindow,
   fetchCampuses,
-  fetchHealth,
   fetchRestaurants,
   fetchWindows,
 } from "@/lib/api";
@@ -19,11 +18,6 @@ export function LandingPage() {
   const [selectedCampusId, setSelectedCampusId] = useState<string>("");
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-
-  const { data: health, isLoading: healthLoading, isError: healthError } = useQuery({
-    queryKey: ["health"],
-    queryFn: fetchHealth,
-  });
 
   const { data: campuses = [], isLoading: campusesLoading } = useQuery({
     queryKey: ["campuses"],
@@ -99,9 +93,6 @@ export function LandingPage() {
         onCampusChange={setSelectedCampusId}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
-        health={health}
-        healthLoading={healthLoading}
-        healthError={healthError}
         featuredBatch={featured?.progress}
         featuredRestaurantId={featured?.restaurant.id}
         featuredWindowId={featured?.window.id}
