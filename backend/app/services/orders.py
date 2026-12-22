@@ -65,22 +65,14 @@ async def create_student_order(
         )
 
     restaurant = await db.get(Restaurant, payload.restaurant_id)
-    if (
-        restaurant is None
-        or not restaurant.active
-        or restaurant.campus_id != campus.id
-    ):
+    if restaurant is None or not restaurant.active or restaurant.campus_id != campus.id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Active restaurant not available for this campus.",
         )
 
     window = await db.get(DeliveryWindow, payload.window_id)
-    if (
-        window is None
-        or window.campus_id != campus.id
-        or window.restaurant_id != restaurant.id
-    ):
+    if window is None or window.campus_id != campus.id or window.restaurant_id != restaurant.id:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail="Delivery window not found for this campus and restaurant.",
@@ -178,7 +170,11 @@ async def create_student_order(
         raise
 
     loaded = await _load_order_with_items(db, order.id)
-    assert loaded is not None
+    if loaded is None:
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Failed to reload created order."
+        )
     return loaded, batch.id
 
 
@@ -187,7 +183,10 @@ async def get_order_for_actor(
     order_id: uuid.UUID,
     actor: AuthenticatedUser,
 ) -> tuple[Order, uuid.UUID | None]:
-    """Return an order only if the authenticated actor owns it or holds scoped ops/kitchen access."""
+    """
+    Return an order only if the authenticated actor owns it 
+    or holds scoped ops/kitchen access.
+    """
     order = await _load_order_with_items(db, order_id)
     if order is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Order not found.")

@@ -17,7 +17,10 @@ async def _find_or_create_locked_batch(
     db: AsyncSession,
     window: DeliveryWindow,
 ) -> Batch:
-    """Lock the batch row for (campus, restaurant, window, service_date), creating it safely if new."""
+    """
+    Lock the batch row for (campus, restaurant, window, service_date), 
+    creating it safely if new.
+    """
     stmt = (
         select(Batch)
         .where(
@@ -67,9 +70,7 @@ async def assign_order_to_batch(
     Atomically assign a confirmed order to its matching batch inside an active DB transaction.
     Enforces single-batch membership, weight/volume capacity limits, and threshold updates.
     """
-    existing_link = await db.execute(
-        select(BatchOrder).where(BatchOrder.order_id == order.id)
-    )
+    existing_link = await db.execute(select(BatchOrder).where(BatchOrder.order_id == order.id))
     if existing_link.scalar_one_or_none() is not None:
         raise DomainRuleError("Order is already assigned to a batch.", status_code=409)
 
