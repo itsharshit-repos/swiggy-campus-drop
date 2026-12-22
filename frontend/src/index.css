@@ -1,18 +1,46 @@
 @import "tailwindcss";
 
 @theme {
-  --color-brand-orange: #fc8019;
-  --color-brand-orange-dark: #e06b0a;
-  --color-ink-primary: #1c1c1c;
+  /* Brand & Action Colors */
+  --color-swiggy-orange: #ff5200;
+  --color-swiggy-orange-dark: #e54900;
+  --color-swiggy-orange-soft: #fff1eb;
+
+  /* Neutrals & Surfaces */
+  --color-ink-primary: #02060c;
+  --color-ink-secondary: #3d4152;
   --color-ink-muted: #686b78;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f5f5f7;
-  --color-border-subtle: #e9e9eb;
+  --color-surface-muted: #f0f0f5;
+  --color-surface-dark: #161a1f;
+  --color-border-subtle: #e2e2e7;
+  --color-border-strong: #d4d5d9;
+
+  /* Ratings & Batch Status Greens */
+  --color-status-green: #1ba672;
+  --color-status-mint: #d5f7e8;
+  --color-status-mint-ink: #128056;
+  --color-accent-indigo: #5138ee;
 }
 
-body {
-  background-color: var(--color-surface-subtle);
-  color: var(--color-ink-primary);
-  font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  margin: 0;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--color-surface);
+    color: var(--color-ink-primary);
+    font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
