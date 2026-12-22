@@ -1,3 +1,5 @@
+import hashlib
+
 from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -26,13 +28,6 @@ class Settings(BaseSettings):
         extra="ignore",
     )
 
-    @field_validator("pin_hmac_secret")
-    @classmethod
-    def require_secret_in_prod(cls, value: str, info) -> str:
-        if info.data.get("app_env") != "development" and not value:
-            raise ValueError("PIN_HMAC_SECRET must be set outside development.")
-        return value
-
     @field_validator("cors_origins")
     @classmethod
     def reject_wildcard_cors(cls, value: str) -> str:
@@ -58,6 +53,15 @@ class Settings(BaseSettings):
         if not self.supabase_url:
             return ""
         return f"{self.supabase_url.rstrip('/')}/auth/v1"
+
+    @property
+    def effective_hs256_secret(self) -> str:
+        """Return configured JWT secret or an isolated local-demo derived key."""
+        if self.supabase_jwt_secret:
+            return self.supabase_jwt_secret
+        if self.demo_mode and self.app_env != "production" and self.pin_hmac_secret:
+            return hashlib.sha256(f"demo-jwt:{self.pin_hmac_secret}".encode()).hexdigest()
+        return ""
 
 
 settings = Settings()
