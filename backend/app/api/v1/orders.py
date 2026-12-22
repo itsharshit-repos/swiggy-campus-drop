@@ -10,8 +10,10 @@ from app.core.database import get_db
 from app.models.entities import BatchOrder, Order
 from app.models.enums import UserRole
 from app.schemas.domain import CreateOrderRequest, OrderItemResponse, OrderResponse
+from app.schemas.operations import PickupPinResponse
 from app.security.auth import AuthenticatedUser, get_current_user, require_roles
 from app.services.orders import create_student_order, get_order_for_actor
+from app.services.pickup import issue_student_pickup_pin
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -90,3 +92,22 @@ async def get_order(
 ) -> OrderResponse:
     order, batch_id = await get_order_for_actor(db=db, order_id=order_id, actor=actor)
     return _serialize_order(order, batch_id)
+
+
+@router.post("/{order_id}/pickup-pin", response_model=PickupPinResponse)
+async def request_pickup_pin(
+    order_id: uuid.UUID,
+    actor: Annotated[AuthenticatedUser, Depends(require_roles(UserRole.STUDENT))],
+    db: Annotated[AsyncSession, Depends(get_db)],
+) -> PickupPinResponse:
+    raw_pin, expires_at = await issue_student_pickup_pin(
+        db=db,
+        order_id=order_id,
+        actor=actor,
+    )
+    return PickupPinResponse(
+        order_id=order_id,
+        pickup_pin=raw_pin,
+        expires_at=expires_at,
+        note="One-time pickup code. Share only with the authorised campus collection attendant.",
+    )
