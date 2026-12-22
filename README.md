@@ -255,7 +255,7 @@ flowchart TB
    ```
    Open `http://localhost:5173`.
 
-### 90-Second Live Demo Script
+### Demo walkthrough 
 
 1. **Reset to Clean 15/16 State (optional):** Run `supabase/reset_demo.sql` in Supabase SQL Editor.
 2. **Student Discovery (`/`):** Campus Kitchen (Demo) displays live `15/16 orders • 1 to unlock` for North Campus (9:30 PM Drop).
