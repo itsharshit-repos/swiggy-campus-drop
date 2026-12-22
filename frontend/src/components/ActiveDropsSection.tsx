@@ -1,21 +1,31 @@
 import { useState } from "react";
-import { CheckCircle2, Clock, Star, Utensils } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { ArrowRight, CheckCircle2, Clock, Star, Utensils } from "lucide-react";
 
-import type { DropRestaurant } from "@/data/demoCatalog";
+import { formatPaise, formatShortTime } from "@/lib/format";
+import type { BatchProgress, DeliveryWindow, Restaurant } from "@/types/api";
+
+export interface LiveDropCardItem {
+  restaurant: Restaurant;
+  window: DeliveryWindow;
+  progress?: BatchProgress;
+}
 
 interface ActiveDropsSectionProps {
-  restaurants: DropRestaurant[];
-  selectedCampus: string;
+  drops: LiveDropCardItem[];
+  campusName: string;
+  isLoading: boolean;
   onResetFilters: () => void;
 }
 
 export function ActiveDropsSection({
-  restaurants,
-  selectedCampus,
+  drops,
+  campusName,
+  isLoading,
   onResetFilters,
 }: ActiveDropsSectionProps) {
   const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
-  const [selectedRestaurantId, setSelectedRestaurantId] = useState<string | null>(null);
+  const navigate = useNavigate();
 
   return (
     <section
@@ -28,23 +38,34 @@ export function ActiveDropsSection({
             Discover active Campus Drops
           </h2>
           <p className="mt-1 text-sm text-ink-muted">
-            Showing scheduled batches for{" "}
-            <span className="font-semibold text-ink-secondary">{selectedCampus}</span>
+            Live scheduled windows for{" "}
+            <span className="font-semibold text-ink-secondary">
+              {campusName || "North Campus (Demo)"}
+            </span>
           </p>
         </div>
 
         <span className="rounded-full bg-surface-muted px-3.5 py-1.5 text-xs font-bold text-ink-secondary">
-          {restaurants.length} {restaurants.length === 1 ? "kitchen" : "kitchens"} open
+          {drops.length} {drops.length === 1 ? "active window" : "active windows"}
         </span>
       </div>
 
-      {restaurants.length === 0 ? (
+      {isLoading ? (
+        <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {[1, 2, 3].map((slot) => (
+            <div
+              key={slot}
+              className="h-80 animate-pulse rounded-2xl border border-border-subtle bg-surface-muted/70"
+            />
+          ))}
+        </div>
+      ) : drops.length === 0 ? (
         <div className="mt-8 rounded-2xl border border-border-subtle bg-surface-muted/50 p-10 text-center">
           <p className="text-base font-bold text-ink-primary">
             No matching drops found for this filter.
           </p>
           <p className="mt-1 text-sm text-ink-muted">
-            Try clearing your search or category selection to view all open batches.
+            Try clearing your search or category selection to view open campus windows.
           </p>
           <button
             type="button"
@@ -56,29 +77,25 @@ export function ActiveDropsSection({
         </div>
       ) : (
         <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {restaurants.map((restaurant) => {
-            const thresholdMet = restaurant.currentOrders >= restaurant.thresholdOrders;
-            const remaining = Math.max(restaurant.thresholdOrders - restaurant.currentOrders, 0);
-            const isSelected = selectedRestaurantId === restaurant.id;
+          {drops.map(({ restaurant, window: dropWindow, progress }) => {
+            const currentOrders = progress?.order_count ?? 0;
+            const thresholdOrders = progress?.min_orders ?? dropWindow.min_orders;
+            const thresholdMet = progress?.threshold_met ?? false;
+            const remaining = Math.max(thresholdOrders - currentOrders, 0);
             const imageFailed = Boolean(failedImages[restaurant.id]);
 
             return (
               <article
-                key={restaurant.id}
+                key={`${restaurant.id}-${dropWindow.id}`}
                 onClick={() =>
-                  setSelectedRestaurantId(isSelected ? null : restaurant.id)
+                  navigate(`/restaurant/${restaurant.id}?window=${dropWindow.id}`)
                 }
-                className={`group cursor-pointer overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:shadow-lg ${
-                  isSelected
-                    ? "border-swiggy-orange ring-2 ring-swiggy-orange/20"
-                    : "border-border-subtle shadow-xs"
-                }`}
+                className="group cursor-pointer overflow-hidden rounded-2xl border border-border-subtle bg-white shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg"
               >
-                {/* Photo Header with Bottom Dark Scrim */}
                 <div className="relative h-48 w-full overflow-hidden bg-surface-muted">
-                  {!imageFailed ? (
+                  {restaurant.image_url && !imageFailed ? (
                     <img
-                      src={restaurant.imageUrl}
+                      src={restaurant.image_url}
                       alt={restaurant.name}
                       loading="lazy"
                       onError={() =>
@@ -107,24 +124,23 @@ export function ActiveDropsSection({
                   </div>
                 </div>
 
-                {/* Card Body */}
                 <div className="space-y-3 p-4">
                   <div className="space-y-1 text-xs text-ink-muted">
                     <div className="flex items-center justify-between gap-2">
                       <span className="truncate font-medium">{restaurant.cuisine}</span>
                       <span className="shrink-0 font-semibold text-ink-secondary">
-                        Rs. {restaurant.avgMealPriceRupees} avg meal
+                        Cutoff {formatShortTime(dropWindow.cutoff_at)}
                       </span>
                     </div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="truncate">{restaurant.dropPoint}</span>
+                      <span className="truncate">{dropWindow.label}</span>
                       <span className="shrink-0 font-semibold text-ink-secondary">
-                        {restaurant.windowLabel}
+                        {dropWindow.service_date}
                       </span>
                     </div>
                   </div>
 
-                  {/* Primary Green Status Strip */}
+                  {/* Primary Green Batch Progress Strip */}
                   <div className="flex items-center justify-between rounded-lg bg-status-green px-3 py-2 text-xs font-bold text-white">
                     <span className="inline-flex items-center gap-1.5">
                       {thresholdMet ? (
@@ -133,27 +149,28 @@ export function ActiveDropsSection({
                         <Clock className="h-3.5 w-3.5 shrink-0" />
                       )}
                       {thresholdMet
-                        ? `${restaurant.currentOrders}/${restaurant.thresholdOrders} orders • Batch unlocked`
-                        : `${restaurant.currentOrders}/${restaurant.thresholdOrders} orders • ${remaining} to unlock`}
+                        ? `${currentOrders}/${thresholdOrders} orders • Batch unlocked`
+                        : `${currentOrders}/${thresholdOrders} orders • ${remaining} to unlock`}
                     </span>
                     <span className="shrink-0 text-[11px] font-semibold opacity-95">
-                      {restaurant.cutoffLabel}
+                      Live
                     </span>
                   </div>
 
                   {/* Soft Mint Fee Strip */}
                   <div className="rounded-lg bg-status-mint px-3 py-2 text-xs font-semibold text-status-mint-ink">
-                    Flat Rs. {restaurant.dropFeeRupees} Campus Drop fee • Independent checkout
+                    Flat {formatPaise(dropWindow.drop_fee_paise)} Campus Drop fee • Individual
+                    checkout
                   </div>
 
-                  {/* Subtle Footer Note */}
                   <div className="flex items-center justify-between pt-0.5 text-xs">
                     <span className="font-semibold text-accent-indigo">
                       One-time PIN collection at drop point
                     </span>
-                    {isSelected && (
-                      <span className="font-bold text-swiggy-orange">Menu in M2</span>
-                    )}
+                    <span className="inline-flex items-center gap-1 font-extrabold text-swiggy-orange">
+                      View Menu
+                      <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+                    </span>
                   </div>
                 </div>
               </article>
