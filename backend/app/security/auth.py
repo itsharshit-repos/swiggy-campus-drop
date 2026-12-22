@@ -60,10 +60,11 @@ def verify_supabase_jwt(token: str) -> dict[str, Any]:
             )
             return jwt.decode(token, signing_key.key, algorithms=[alg], **decode_kwargs)
 
-        if alg == "HS256" and settings.supabase_jwt_secret:
+        hs256_secret = settings.effective_hs256_secret
+        if alg == "HS256" and hs256_secret:
             return jwt.decode(
                 token,
-                settings.supabase_jwt_secret,
+                hs256_secret,
                 algorithms=["HS256"],
                 **decode_kwargs,
             )
