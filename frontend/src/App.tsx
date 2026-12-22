@@ -1,87 +1,56 @@
-import { useMemo, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
+import { Link, Navigate, Route, Routes } from "react-router-dom";
 
-import { ActiveDropsSection } from "@/components/ActiveDropsSection";
-import { CampusWindowsGrid } from "@/components/CampusWindowsGrid";
-import { FoodCategoryCarousel } from "@/components/FoodCategoryCarousel";
-import { Footer } from "@/components/Footer";
-import { HeroSection } from "@/components/HeroSection";
+import { AppHeader } from "@/components/AppHeader";
 import { PrototypeBanner } from "@/components/PrototypeBanner";
-import { WorkflowBanner } from "@/components/WorkflowBanner";
-import { ACTIVE_DROP_RESTAURANTS, DEMO_CAMPUSES } from "@/data/demoCatalog";
-import { fetchHealth } from "@/lib/api";
+import { CartCheckoutPage } from "@/pages/CartCheckoutPage";
+import { LandingPage } from "@/pages/LandingPage";
+import { OrdersListPage } from "@/pages/OrdersListPage";
+import { OrderTrackingPage } from "@/pages/OrderTrackingPage";
+import { RestaurantMenuPage } from "@/pages/RestaurantMenuPage";
+
+function ConsolePlaceholder({ title }: { title: string }) {
+  return (
+    <div className="min-h-screen bg-surface-muted/40">
+      <AppHeader />
+      <main className="mx-auto max-w-3xl px-4 py-16 text-center">
+        <h1 className="text-2xl font-extrabold text-ink-primary">{title}</h1>
+        <p className="mt-2 text-sm text-ink-muted">
+          Next up in Milestone M3/M4 — backend endpoints are already live.
+        </p>
+        <Link
+          to="/"
+          className="mt-5 inline-block rounded-xl bg-swiggy-orange px-5 py-2.5 text-sm font-bold text-white"
+        >
+          Back to Student Experience
+        </Link>
+      </main>
+    </div>
+  );
+}
 
 export default function App() {
-  const [selectedCampus, setSelectedCampus] = useState<string>(DEMO_CAMPUSES[0]);
-  const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedCategory, setSelectedCategory] = useState<string | null>(null);
-
-  const { data: health, isLoading: healthLoading, isError: healthError } = useQuery({
-    queryKey: ["health"],
-    queryFn: fetchHealth,
-  });
-
-  const filteredRestaurants = useMemo(() => {
-    const normalizedQuery = searchQuery.trim().toLowerCase();
-
-    return ACTIVE_DROP_RESTAURANTS.filter((restaurant) => {
-      const matchesCategory =
-        !selectedCategory || restaurant.tags.includes(selectedCategory);
-
-      const matchesSearch =
-        !normalizedQuery ||
-        restaurant.name.toLowerCase().includes(normalizedQuery) ||
-        restaurant.cuisine.toLowerCase().includes(normalizedQuery) ||
-        restaurant.windowLabel.toLowerCase().includes(normalizedQuery) ||
-        restaurant.dropPoint.toLowerCase().includes(normalizedQuery);
-
-      return matchesCategory && matchesSearch;
-    });
-  }, [searchQuery, selectedCategory]);
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    element?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const resetFilters = () => {
-    setSearchQuery("");
-    setSelectedCategory(null);
-  };
-
   return (
-    <div className="min-h-screen bg-surface text-ink-primary">
+    <>
       <PrototypeBanner />
-
-      <HeroSection
-        selectedCampus={selectedCampus}
-        onCampusChange={setSelectedCampus}
-        searchQuery={searchQuery}
-        onSearchChange={setSearchQuery}
-        health={health}
-        healthLoading={healthLoading}
-        healthError={healthError}
-        onSelectCardAction={scrollToSection}
-      />
-
-      <main>
-        <FoodCategoryCarousel
-          selectedCategory={selectedCategory}
-          onSelectCategory={setSelectedCategory}
+      <Routes>
+        <Route path="/" element={<LandingPage />} />
+        <Route path="/discover" element={<LandingPage />} />
+        <Route path="/restaurant/:id" element={<RestaurantMenuPage />} />
+        <Route path="/cart" element={<CartCheckoutPage />} />
+        <Route path="/checkout" element={<CartCheckoutPage />} />
+        <Route path="/orders" element={<OrdersListPage />} />
+        <Route path="/orders/:id" element={<OrderTrackingPage />} />
+        <Route
+          path="/restaurant-console"
+          element={<ConsolePlaceholder title="Restaurant Prep Console" />}
         />
-
-        <ActiveDropsSection
-          restaurants={filteredRestaurants}
-          selectedCampus={selectedCampus}
-          onResetFilters={resetFilters}
+        <Route path="/ops" element={<ConsolePlaceholder title="Operations & Unit Economics" />} />
+        <Route
+          path="/collection"
+          element={<ConsolePlaceholder title="Collection Attendant PIN Console" />}
         />
-
-        <WorkflowBanner />
-
-        <CampusWindowsGrid />
-      </main>
-
-      <Footer />
-    </div>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </>
   );
 }
