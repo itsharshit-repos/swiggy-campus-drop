@@ -1,0 +1,50 @@
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    """Centralized, validated backend configuration loaded from environment variables."""
+
+    app_name: str = "Campus Drops API"
+    app_env: str = "development"
+    demo_mode: bool = True
+    swiggy_mcp_enabled: bool = False
+
+    # Stored as comma-separated string so .env never fails JSON parsing
+    cors_origins: str = "http://localhost:5173,http://127.0.0.1:5173"
+
+    database_url: str = ""
+    supabase_url: str = ""
+    supabase_anon_key: str = ""
+    supabase_jwt_audience: str = "authenticated"
+    pin_hmac_secret: str = ""
+
+    model_config = SettingsConfigDict(
+        env_file=("../.env", ".env"),
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    @field_validator("pin_hmac_secret")
+    @classmethod
+    def require_secret_in_prod(cls, value: str, info) -> str:
+        if info.data.get("app_env") != "development" and not value:
+            raise ValueError("PIN_HMAC_SECRET must be set outside development.")
+        return value
+
+    @field_validator("cors_origins")
+    @classmethod
+    def reject_wildcard_cors(cls, value: str) -> str:
+        origins = [origin.strip() for origin in value.split(",") if origin.strip()]
+        if not origins:
+            raise ValueError("CORS_ORIGINS must specify at least one explicit origin.")
+        if "*" in origins:
+            raise ValueError("Wildcard '*' is forbidden in CORS_ORIGINS.")
+        return value
+
+    @property
+    def cors_origins_list(self) -> list[str]:
+        return [origin.strip() for origin in self.cors_origins.split(",") if origin.strip()]
+
+
+settings = Settings()
